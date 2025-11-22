@@ -1,0 +1,115 @@
+import { useState, FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { supabase } from '../../lib/supabaseClient'
+import { ChefHat } from 'lucide-react'
+import toast from 'react-hot-toast'
+
+export function ResetPassword() {
+  const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState('')
+  const [sent, setSent] = useState(false)
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      })
+
+      if (error) throw error
+
+      setSent(true)
+      toast.success('Password reset email sent!')
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to send reset email')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (sent) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-md w-full space-y-8">
+          <div>
+            <Link to="/" className="flex justify-center items-center gap-2 mb-8">
+              <ChefHat className="w-10 h-10 text-primary-500" />
+              <span className="text-2xl font-bold text-gray-900 dark:text-white">ReciShare</span>
+            </Link>
+            <div className="text-center">
+              <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white mb-4">
+                Check your email
+              </h2>
+              <p className="text-gray-600 dark:text-gray-400 mb-8">
+                We've sent a password reset link to {email}
+              </p>
+              <Link
+                to="/signin"
+                className="font-medium text-primary-500 hover:text-primary-600"
+              >
+                Back to sign in
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8">
+        <div>
+          <Link to="/" className="flex justify-center items-center gap-2 mb-8">
+            <ChefHat className="w-10 h-10 text-primary-500" />
+            <span className="text-2xl font-bold text-gray-900 dark:text-white">ReciShare</span>
+          </Link>
+          <h2 className="text-center text-3xl font-extrabold text-gray-900 dark:text-white">
+            Reset your password
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+            Enter your email address and we'll send you a link to reset your password.
+          </p>
+        </div>
+        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Email address
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-primary-500 focus:border-primary-500 focus:z-10 sm:text-sm bg-white dark:bg-gray-800"
+              placeholder="Email address"
+            />
+          </div>
+
+          <div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-500 hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {loading ? 'Sending...' : 'Send reset link'}
+            </button>
+          </div>
+
+          <div className="text-center">
+            <Link to="/signin" className="font-medium text-primary-500 hover:text-primary-600">
+              Back to sign in
+            </Link>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+
